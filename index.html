@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Workout"><meta name="theme-color" content="#c4201c">
+<title>Five day split</title>
+<meta name="description" content="Five-day split workout log with set tracking and a rest timer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f0,#181514);--card:light-dark(#fff,#25211f);--ink:light-dark(#1b1716,#f4efec);--dim:light-dark(#645b57,#b5aaa5);--line:light-dark(#ddd6d1,#3d3633);--red:light-dark(#c4201c,#a81c18);--hot:light-dark(#b81b17,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+main,.in{max-width:680px;margin:auto;padding-inline:16px}
+.btn{border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600;padding:10px 18px}
+.line{background:none;border:1px solid var(--line);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff;padding:14px 0 12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:42px}.top p{margin:2px 0 0}
+#hist{background:none;border:1px solid #ffffff99;border-radius:8px;padding:0 14px;color:#fff;font-weight:600}
+#bar{display:block;width:100%;max-width:520px;margin:6px auto 10px}
+#bar text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;fill:#fff;text-anchor:middle}
+nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+nav button{border:0;border-radius:8px;background:#0000002e;color:#fff;padding:5px 0;line-height:1.2;font-weight:600;font-size:15px}
+nav small{display:block;font-size:13px;font-weight:500}
+nav [aria-pressed=true]{background:#fff;color:#8f1512}
+nav .now{box-shadow:inset 0 -4px #1b1716}
+</style>
+<header><div class="in">
+<div class="top"><div><h1 id="title">Workout</h1><p id="sub">Loading today</p></div><button id="hist">History</button></div>
+<svg id="bar" viewBox="0 0 400 112" role="img" aria-label="Barbell showing progress"></svg>
+<nav id="days" aria-label="Days"></nav>
+</div></header>
+
+<style>
+#view{padding-top:16px;display:grid;gap:10px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;scroll-margin-top:12px}
+.hd{display:flex;width:100%;border:0;background:none;text-align:left;align-items:center;gap:12px;padding:12px 14px}
+.hd span:first-child{flex:1}.hd b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.hd small,.dim{color:var(--dim);font-size:15px}
+.hd .n{font:700 24px "Barlow Condensed",sans-serif;white-space:nowrap}
+.fin .n{color:var(--hot)}.fin b{color:var(--dim)}
+.bd{padding:0 14px 14px}.bd p{margin:0 0 8px}
+.up{color:var(--hot);font-weight:600}
+.set{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 60px;gap:8px;align-items:center;margin-bottom:8px}
+.set label{position:relative;display:block}
+.set label span{position:absolute;right:10px;top:13px;color:var(--dim);font-size:14px;pointer-events:none}
+.set input{width:100%;height:50px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 40px 0 12px;font-size:20px;font-weight:600}
+.set input::placeholder{color:var(--dim);font-weight:400;opacity:1}
+.ck{height:50px;border:2px solid var(--ink);border-radius:8px;background:none;display:grid;place-items:center}
+.ck svg{width:26px;fill:none;stroke:currentColor;stroke-width:3.5;opacity:.25}
+.ck[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.ck[aria-pressed=true] svg{opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row a{color:var(--hot);display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+.note{width:100%;height:46px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}.box h2{font-size:28px;margin-bottom:8px}
+.box ul{list-style:none;margin:0 0 14px;padding:0}.box li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line)}.box li span:last-child{text-align:right;color:var(--dim)}
+#stat{padding-block:16px;font-size:14px;color:var(--dim)}
+#rest{position:fixed;inset:auto 0 0;background:#1b1716;color:#fff;border-top:1px solid #4a413d;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#rest .in{display:flex;align-items:center;gap:8px}#rest div div{flex:1}
+#clock{font-size:36px}#lab{font-size:14px;color:#d8cdc8}
+#rest button,#rest select{height:46px;border:1px solid #7a6e69;border-radius:8px;background:#1b1716;color:#fff;padding:0 12px;font-weight:600;font-size:16px}
+#rest.over{background:#c4201c}
+</style>
+<main><div id="view"></div><p id="stat" role="status"></p></main>
+<div id="rest"><div class="in"><div><div class="big" id="clock">1:30</div><span id="lab">Rest starts when you tick a set</span></div>
+<select id="len" aria-label="Rest length"><option value="60">1:00</option><option value="90">1:30</option><option value="120">2:00</option><option value="180">3:00</option></select>
+<button id="plus">+15s</button><button id="go">Start</button></div></div>
+
+<script>
+{
+// name, sets, low reps, high reps, options: po = add weight over time, t = tip, bw = weight optional, c = cardio
+const E={
+ row:['Seated row',4,8,10,{po:1}],lat:['Lat pull down',4,8,10,{po:1}],pull:['Pull ups or assisted pull ups',3,10,10,{bw:1}],
+ shrug:['Trap shrugs',4,10,10,{po:1,t:'Biggest weight possible'}],hammer:['Hammer curls',4,8,10,{po:1}],ez:['Bicep curls, EZ bar',4,8,10,{po:1}],
+ preach:['Preacher curls',4,10,10,{po:1}],tbar:['T-bar rows',4,8,10,{po:1}],crush:['Ab crushers',4,10,10,{bw:1}],crush8:['Ab crushers',4,8,10,{bw:1,as:'crush'}],
+ chest:['Chest press',4,8,12,{po:1}],fly:['Chest flies',4,8,10,{po:1}],incl:['Incline dumbbell press',4,8,10,{po:1}],
+ side:['Lateral raises',5,10,15,{t:'Light weight'}],rear:['Seated dumbbell rear delt fly',4,10,15,{t:'Light weight'}],
+ mil:['Military press, dumbbells or Smith',4,8,10,{po:1}],tri:['Tricep pull downs, rope or triangle bar',4,10,12,{po:1}],over:['Overhead triceps extension',4,10,10,{po:1}],
+ add:['Hip adductors',4,10,12,{po:1}],squat:['Squats, Smith machine or barbell',4,8,10,{po:1}],rdl:['Romanian deadlifts, bar or dumbbells',4,10,10,{po:1,t:'As heavy as you can with good form'}],
+ quad:['Quad extension, both legs',4,8,10,{po:1}],quad1:['Quad extension, one leg at a time',3,10,10,{t:'Light weight, reps are per leg'}],curl:['Leg curls',4,8,12,{po:1}],
+ crunch:['Ab crunches',4,10,12,{bw:1}],fore:['Cable forearm curls',4,8,10,{po:1}],stair:['StairMaster',1,20,20,{c:1,t:'Light pace, level 6 to 7'}]};
+const P={mon:['Pull','row lat pull shrug hammer ez preach tbar crush'],tue:['Push','chest fly incl side rear mil tri over'],wed:['Legs','add squat rdl quad quad1 curl crunch stair'],thu:null,
+ fri:['Chest and back','incl row fly tbar mil lat crush8 stair'],sat:['Arms','hammer ez fore preach tri over side rear crunch stair'],sun:null};
+for(const k in P)if(P[k])P[k][1]=P[k][1].split(' ');
+const K=Object.keys(P),N=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const nice=s=>day(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const dow=()=>(new Date().getDay()+6)%7,today=()=>ymd(new Date());
+const week=()=>{const d=new Date();d.setDate(d.getDate()-dow());return ymd(d)};
+const hist=k=>E[k][4].as||k;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+let R=ls.get('split.records')||{},tab=K[dow()],past=null,open,view='day',seen=today(),last=0;
+const prefs=()=>R.prefs||{id:'prefs',notes:{},rest:90,u:0};
+const sid=()=>past||week()+'-'+tab;
+const cur=()=>{const r=R[sid()];return r&&!r.del?r:{id:sid(),k:tab,d:today(),sets:{},f:0,u:0}};
+const all=()=>Object.values(R).filter(r=>r.k&&P[r.k]&&!r.del&&Object.values(r.sets||{}).some(a=>a.some(s=>s?.x))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.u-a.u);
+const cnt=(s,k)=>Math.max(E[k][1],(s.sets[k]||[]).length);
+const dn=(s,k)=>(s.sets[k]||[]).filter(x=>x?.x).length;
+const full=(s,k)=>dn(s,k)>=cnt(s,k);
+
+// ---- saving: on this phone only
+const say=t=>{$('stat').textContent=t},stat='Your log is saved on this phone, in this browser.';
+function put(r){r.u=Date.now();R[r.id]=r;last=r.u;if(!ls.set('split.records',R))say('This browser is blocking storage, so these sets will be lost when you close the page.')}
+try{navigator.storage?.persist?.()}catch{}
+
+// ---- last time and what to aim for
+function prev(k,s){const h=hist(k);for(const r of all()){if(r.id===s.id||r.d>s.d)continue;for(const e in r.sets)if(E[e]&&hist(e)===h){const a=r.sets[e].filter(x=>x?.x);if(a.length)return{d:r.d,a}}}}
+function aim(k,p){const[,n,,hi,o]=E[k];return o.po&&p&&p.a.length>=n&&p.a.every(x=>+x.w>0&&+x.r>=hi)}
+function ghost(k,s,i,p,up){const a=s.sets[k]||[],o=E[k][4];
+ let w='';for(let j=i-1;j>=0&&w==='';j--)w=a[j]?.w??'';
+ if(w===''&&p){const q=p.a[Math.min(i,p.a.length-1)].w;w=q===''||q==null?'':+q+(up?5:0)}
+ if(o.c&&w==='')w=6;return{w,r:E[k][3]}}
+
+// ---- drawing
+const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+function bar(s){
+ const ks=P[tab]?P[tab][1]:[],H=[104,104,98,92,86,78,70,62,54,46];let o='<rect x="6" y="51" width="388" height="10" rx="3" fill="#d9d4d1"/><rect x="116" y="53" width="168" height="6" fill="#aaa19c"/>',t=0,d=0;
+ ks.forEach((k,i)=>{const n=cnt(s,k),c=dn(s,k),h=H[i],y=56-h/2,f=h*Math.min(1,c/n);t+=n;d+=c;
+  for(const x of[108-i*10,283+i*10])o+=`<rect x="${x}" y="${y}" width="9" height="${h}" rx="2.5" fill="#00000030" stroke="#ffffff80"/>`+(c?`<rect x="${x}" y="${y+h-f}" width="9" height="${f}" rx="2.5" fill="#1b1716"/><rect x="${x+1.5}" y="${y+h-f+2}" width="1.5" height="${Math.max(0,f-4)}" fill="#ffffff55"/>`:'')});
+ $('bar').innerHTML=o+(ks.length?`<text x="200" y="44" font-size="42">${d}</text><text x="200" y="82" font-size="19">of ${t} sets</text>`:'<text x="200" y="40" font-size="30">Recover</text>');
+ $('bar').setAttribute('aria-label',ks.length?d+' of '+t+' sets done':'Empty barbell, rest day')}
+function exHtml(k,s){
+ const[n,,lo,hi,o]=E[k],c=cnt(s,k),d=dn(s,k),on=open===k,a=s.sets[k]||[];
+ const goal=o.c?'20 minutes, level 6 to 7':`${E[k][1]} sets of ${lo===hi?lo:lo+' to '+hi}`;
+ let h=`<section class="ex ${d>=c?'fin':''}" id="ex-${k}"><button class="hd" id="hd-${k}" data-a="open" data-k="${k}" aria-expanded="${on}"><span><b>${n}</b><small>${goal}</small></span><span class="n">${o.c&&d?'Done':d+'/'+c}</span></button>`;
+ if(on){
+  const p=prev(k,s),up=aim(k,p);
+  h+='<div class="bd">'+(o.t&&!o.c?`<p>${o.t}</p>`:'')+(p?`<p class="dim">Last time, ${nice(p.d)}: ${p.a.map(x=>o.c?`level ${esc(x.w)}, ${esc(x.r)} min`:(x.w!==''&&x.w!=null?esc(x.w)+' × ':'')+esc(x.r)).join(', ')}</p>`:'')
+   +(up?`<p class="up">You hit ${hi} on every set. Try 5 lb more today.</p>`:'');
+  for(let i=0;i<c;i++){const x=a[i]||{},g=ghost(k,s,i,p,up);
+   h+=`<div class="set"><b>${o.c?'':i+1}</b><label><input id="w-${k}-${i}" data-k="${k}" data-i="${i}" data-f="w" inputmode="decimal" autocomplete="off" aria-label="Set ${i+1} ${o.c?'level':'weight in pounds'}" value="${esc(x.w)}" placeholder="${esc(g.w)}"><span>${o.c?'level':'lb'}</span></label><label><input id="r-${k}-${i}" data-k="${k}" data-i="${i}" data-f="r" inputmode="numeric" autocomplete="off" aria-label="Set ${i+1} ${o.c?'minutes':'reps'}" value="${esc(x.r)}" placeholder="${g.r}"><span>${o.c?'min':'reps'}</span></label><button class="ck" id="c-${k}-${i}" data-a="tick" data-k="${k}" data-i="${i}" aria-pressed="${!!x.x}" aria-label="Set ${i+1} done">${tick}</button></div>`}
+  h+='<div class="row">'+(o.c?`<button class="btn" data-a="stairs" id="stairs">Start 20:00 timer</button>`:`<button class="btn line" data-a="more" data-k="${k}">Add set</button>`+(c>E[k][1]?`<button class="btn line" data-a="less" data-k="${k}">Remove set</button>`:'')+`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+' proper form')}" target="_blank" rel="noopener">Watch the form</a>`)
+   +`</div><input class="note" id="note-${k}" data-note="${hist(k)}" aria-label="Note for ${n}" placeholder="Note: seat height, grip, machine" value="${esc(prefs().notes?.[hist(k)])}"></div>`}
+ return h+'</section>'}
+function draw(){
+ const f=document.activeElement?.id,wk=week();
+ $('hist').textContent=view==='day'?'History':'Back';
+ $('days').innerHTML=K.map((k,i)=>`<button id="d-${k}" data-d="${k}" class="${i===dow()?'now':''}" aria-pressed="${view==='day'&&!past&&k===tab}" ${i===dow()?'aria-current="date"':''}>${N[i].slice(0,3)}<small>${!P[k]?'Off':R[wk+'-'+k]?.f&&!R[wk+'-'+k].del?'Done':k==='fri'?'C & B':P[k][0]}</small></button>`).join('');
+ if(view==='hist')return drawHist();
+ const p=P[tab],s=cur(),i=K.indexOf(tab);bar(s);
+ $('title').textContent=p?p[0]:'Rest day';
+ $('sub').textContent=past?'Logged '+nice(s.d):N[i]+(i===dow()?', today':'')+(s.f?', finished':'');
+ if(!p){let j=i;do j=(j+1)%7;while(!P[K[j]]);const q=P[K[j]];
+  $('view').innerHTML=`<div class="box"><h2>Next up: ${q[0]}, ${N[j]}</h2><ul>${q[1].map(k=>`<li><span>${E[k][0]}</span><span>${E[k][4].c?'20 min':E[k][1]+' × '+(E[k][2]===E[k][3]?E[k][3]:E[k][2]+'–'+E[k][3])}</span></li>`).join('')}</ul><button class="btn" data-d="${K[j]}">Open ${N[j]}</button></div>`}
+ else{
+  if(open===undefined)open=p[1].find(k=>!full(s,k))||null;
+  const any=p[1].some(k=>dn(s,k)),done=p[1].every(k=>full(s,k));
+  $('view').innerHTML=(s.f&&!past?`<div class="box"><h2>${p[0]} is done</h2><span class="dim">${p[1].reduce((t,k)=>t+dn(s,k),0)} sets logged ${nice(s.d)}. You can still change anything below.</span></div>`:'')+p[1].map(k=>exHtml(k,s)).join('')
+   +(any&&!s.f?`<button class="btn" data-a="finish">${done?'Finish workout':'Finish early'}</button>`:'')}
+ if(f&&$(f)&&f!=='')$(f).focus({preventScroll:true})}
+let sure=null;
+const backup=()=>`<div class="box"><h2>Back up or move your log</h2><p class="dim" style="margin:0 0 10px">Copy your backup and keep it in a note or text. To restore it, paste it here on any phone and tap Restore.</p><textarea class="note" id="bk" rows="3" style="height:auto;font-size:16px;padding:10px 12px" aria-label="Backup text" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="copy">Copy backup</button><button class="btn line" data-a="restore">Restore</button></div><p id="bkm" role="status" class="dim" style="margin:8px 0 0"></p></div>`;
+function restore(t){
+ const v=JSON.parse(t);if(!v||v.app!=='split'||typeof v.records!=='object')throw 0;let n=0;
+ for(const id in v.records){const r=v.records[id];if(!r||r.id!==id||!(id==='prefs'||r.del||P[r.k]&&/^\d{4}-\d\d-\d\d$/.test(r.d)&&r.sets&&Object.values(r.sets).every(Array.isArray)))continue;if(!R[id]||r.u>R[id].u){R[id]=r;n++}}
+ ls.set('split.records',R);return n}
+function drawHist(){
+ const h=all();$('title').textContent='History';$('sub').textContent=h.length?h.length+(h.length===1?' workout':' workouts')+' logged':'Nothing logged yet';
+ const best={};for(const r of[...h].reverse())for(const k in r.sets){if(!E[k]||E[k][4].c||E[k][4].bw)continue;const m=Math.max(0,...r.sets[k].filter(x=>x?.x).map(x=>+x.w||0));if(m)(best[k]??=[]).push(m)}
+ $('view').innerHTML=!h.length?'<div class="box"><h2>Your first workout shows up here</h2><span class="dim">Tick off a set on any day and it is logged with its weight and reps.</span></div>':
+ (Object.keys(best).length?`<div class="box"><h2>Top weights</h2><ul>${Object.entries(best).map(([k,a])=>{const g=a.at(-1)-a[0];return`<li><span>${E[k][0]}</span><span>${a.at(-1)} lb${g?`<br>${g>0?'up':'down'} ${Math.abs(g)} since the start`:''}</span></li>`}).join('')}</ul></div>`:'')
+ +h.map(r=>`<div class="box"><h2>${P[r.k][0]}, ${nice(r.d)}</h2><ul>${P[r.k][1].filter(k=>dn(r,k)).map(k=>`<li><span>${E[k][0]}</span><span>${r.sets[k].filter(x=>x?.x).map(x=>E[k][4].c?`level ${esc(x.w)}, ${esc(x.r)} min`:(x.w!==''&&x.w!=null?esc(x.w)+' × ':'')+esc(x.r)).join(', ')}</span></li>`).join('')}</ul><div class="row"><button class="btn line" data-a="edit" data-id="${esc(r.id)}">Edit</button><button class="btn line" data-a="del" data-id="${esc(r.id)}">${sure===r.id?'Tap again to delete':'Delete'}</button></div></div>`).join('');
+ $('view').insertAdjacentHTML('beforeend',backup())}
+
+// ---- timer
+let T=ls.get('split.timer'),ac=null,rang=false;
+if(T&&T.end<Date.now())T=null;
+const setT=(sec,lab)=>{T=sec?{end:Date.now()+sec*1000,lab}:null;rang=false;ls.set('split.timer',T);tickT()};
+const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
+function beep(){try{for(const t of[0,.25,.5]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)}}catch{}try{navigator.vibrate?.([200,100,200])}catch{}}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function tickT(){
+ const l=T?Math.ceil((T.end-Date.now())/1000):0,over=T&&l<=0;
+ if(over&&!rang){rang=true;beep()}
+ if(over&&l<-20){T=null;ls.set('split.timer',null)}
+ $('rest').className=T&&l<=0?'over':'';
+ $('clock').textContent=T?(l>0?mmss(l):'Go'):mmss(+$('len').value);
+ $('lab').textContent=T?(l>0?T.lab:T.lab==='Resting'?'Rest is over':'Time is up'):'Rest starts when you tick a set';
+ $('go').textContent=T?(l>0?'Skip':'OK'):'Start';$('plus').hidden=!T;$('len').hidden=!!T}
+setInterval(tickT,250);
+$('len').value=String(prefs().rest||90);if(!$('len').value)$('len').value='90';
+$('len').onchange=e=>{const p=structuredClone(prefs());p.rest=+e.target.value;put(p);tickT()};
+$('go').onclick=()=>{wake();T?setT(0):setT(+$('len').value,'Resting')};
+$('plus').onclick=()=>{if(T){T.end=Math.max(T.end,Date.now())+15000;rang=false;ls.set('split.timer',T);tickT()}};
+
+// ---- actions
+const edit=fn=>{const s=structuredClone(cur());const first=!s.u;fn(s);if(first)s.d=today();put(s)};
+const slot=(s,k,i)=>{const a=s.sets[k]??=[];while(a.length<=i)a.push({w:'',r:'',x:false});return a[i]};
+const num=v=>v.replace(',','.').replace(/[^\d.]/g,'').slice(0,6);
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.note){const p=structuredClone(prefs());(p.notes??={})[d.note]=t.value.slice(0,200);put(p)}
+ else if(d.f){edit(s=>{slot(s,d.k,+d.i)[d.f]=num(t.value)});
+  const s=cur(),p=prev(d.k,s),up=aim(d.k,p);if(d.f==='w')for(let i=+d.i+1;i<cnt(s,d.k);i++)$(`w-${d.k}-${i}`).placeholder=ghost(d.k,s,i,p,up).w}});
+$('hist').onclick=()=>{sure=null;if(view==='day')view='hist';else{view='day';if(past){past=null;tab=K[dow()]}open=undefined}draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-d]');if(!b)return;const{a,k,d,id}=b.dataset,i=+b.dataset.i;
+ if(d){tab=d;past=null;view='day';open=undefined;draw();scrollTo(0,0);return}
+ if(a==='open'){open=open===k?null:k;draw()}
+ if(a==='tick'){wake();const s0=cur(),p=prev(k,s0),g=ghost(k,s0,i,p,aim(k,p));let on;
+  edit(s=>{const x=slot(s,k,i);on=x.x=!x.x;if(on){if(x.w==='')x.w=String(g.w);if(x.r==='')x.r=String(g.r)}});
+  const s=cur(),ks=P[tab][1];
+  if(on&&!past&&!E[k][4].c)setT(+$('len').value,'Resting');
+  if(on&&full(s,k)){const at=ks.indexOf(k);open=[...ks.slice(at+1),...ks.slice(0,at)].find(x=>!full(s,x))||null;draw();if(open)$('ex-'+open).scrollIntoView({block:'nearest'})}else draw()}
+ if(a==='more'){edit(s=>{slot(s,k,cnt(s,k))});draw()}
+ if(a==='less'){edit(s=>{s.sets[k].pop()});draw()}
+ if(a==='stairs'){wake();setT(1200,'StairMaster')}
+ if(a==='finish'){edit(s=>{s.f=Date.now()});setT(0);open=null;draw();scrollTo(0,0)}
+ if(a==='copy'){const t=JSON.stringify({app:'split',records:R}),m=$('bkm');Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>m.textContent='Copied. Paste it somewhere safe.',()=>{$('bk').value=t;$('bk').select();m.textContent='Select all of the text above and copy it.'})}
+ if(a==='restore'){let m;try{const n=restore($('bk').value.trim());draw();m=n?'Restored your log.':'Your log already has everything in that backup.'}catch{m='That does not look like a full backup. Copy it again and paste all of it.'}$('bkm').textContent=m}
+ if(a==='edit'){past=id;tab=R[id].k;view='day';open=undefined;draw();scrollTo(0,0)}
+ if(a==='del'){if(sure===id){put({id,del:true});sure=null}else sure=id;draw()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
+ if(today()!==seen&&Date.now()-last>144e5){seen=today();tab=K[dow()];past=null;view='day';open=undefined;draw()}});
+draw();say(stat);tickT();
+}
+</script></body></html>
